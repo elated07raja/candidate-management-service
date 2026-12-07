@@ -1,0 +1,22 @@
+spring:
+  application:
+    name: candidate-manager
+  datasource:
+    url: jdbc:postgresql://localhost:5433/candidate_db
+    username: postgres
+    password: password
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    hibernate:
+      ddl-auto: validate # Flyway manages the schema; Hibernate validates it
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: true
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
