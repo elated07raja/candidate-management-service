@@ -17,8 +17,18 @@ The application follows a clean **Layered Architecture** separating HTTP transpo
 * **Soft Deletes:** Candidates are soft-deleted (`deleted = true`) and automatically excluded from queries via Hibernate's `@SQLRestriction("deleted = false")`, preserving auditability and preventing accidental data loss.
 
 ---
+## 3. Known Trade-offs & Scope Boundaries
+To keep the implementation focused and easy to evaluate locally, the following trade-offs were intentionally made and documented for production hardening:
 
-## 3. Scaling Strategy for High Volume & Concurrency
+* **Skill Filter Semantics (`ANY` vs. `ALL`):** Passing multiple `skills` (e.g., `?skills=Java&skills=Spring`) currently uses `IN` matching (`ANY` match) via a distinct join. Supporting `ALL` skill matching (via `GROUP BY` / `HAVING COUNT(DISTINCT skill) = N` or a `skillMatchMode=ANY|ALL` toggle) is a straightforward extension.
+* **LIKE Wildcard Escaping:** Keyword search (`q`) wraps user input in `%...%` for substring matching without escaping literal `%` or `_` characters. In production, input wildcards would be escaped with an explicit `ESCAPE '\'` clause (or replaced by full-text search).
+* **Optimistic Locking (`@Version`):** Concurrent `PUT` updates currently follow last-write-wins semantics. Adding a JPA `@Version` column would detect concurrent recruiter edits and return `409 Conflict` on stale updates.
+* **RFC 7807 Problem Type URIs:** Error `type` URIs (e.g., `https://recruitcrm.io`) currently serve as descriptive identifiers rather than dereferenceable documentation endpoints.
+* **Externalized Secrets:** Local database credentials are committed in `application.yml` and `docker-compose.yaml` for zero-friction local setup (`docker-compose up -d`). Production deployments would inject credentials via environment variables or a secrets manager (e.g., AWS Secrets Manager / Vault).
+
+---
+
+## 4. Scaling Strategy for High Volume & Concurrency
 If the platform scales to **millions of candidates** and **thousands of concurrent recruiters**, the architecture would evolve as follows:
 
 1. **Dedicated Search Engine (Elasticsearch / OpenSearch):**
