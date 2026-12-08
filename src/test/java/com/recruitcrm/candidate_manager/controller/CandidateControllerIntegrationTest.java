@@ -80,6 +80,14 @@ class CandidateControllerIntegrationTest {
 
         mockMvc.perform(get("/api/v1/candidates/{id}", aliceId))
                 .andExpect(status().isNotFound());
+
+        // 5. Re-create candidate with previously soft-deleted email -> should succeed (201 Created)
+        mockMvc.perform(post("/api/v1/candidates")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(alice)))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.email").value("alice@example.com"));
+
     }
 
     @Test
