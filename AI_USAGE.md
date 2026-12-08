@@ -13,6 +13,8 @@ I did not accept generated code at face value; every layer was verified against 
 * **Schema & Startup Validation:** Configured `spring.jpa.hibernate.ddl-auto=validate` alongside Flyway migrations so Hibernate verified entity mappings against PostgreSQL on every startup.
 * **Interactive Endpoint Testing:** Tested CRUD operations, invalid payloads, and multi-criteria filter combinations via Swagger UI (`/swagger-ui.html`).
 * **Automated Regression Tests:** Built unit tests (`CandidateServiceTest`) and full-context HTTP integration tests (`CandidateControllerIntegrationTest`) executed via `./mvnw test` using an isolated H2 test profile.
+* **Database & Migration Verification:** Automated tests (`./mvnw test`) run against an in-memory H2 profile (`ddl-auto=create-drop`, Flyway disabled) so the test suite executes quickly without requiring Docker. Because H2 does not exercise PostgreSQL-specific partial unique indexes, Flyway migrations (`V1` and `V2__partial_unique_email_index.sql`) and the soft-delete -> re-create email lifecycle were explicitly verified against PostgreSQL 16 via Docker Compose.
+
 
 ---
 

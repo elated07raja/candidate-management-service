@@ -65,6 +65,13 @@ class CandidateControllerIntegrationTest {
                         .content(objectMapper.writeValueAsString(bob)))
                 .andExpect(status().isCreated());
 
+        // 2b. Duplicate active email -> 409 Conflict
+        mockMvc.perform(post("/api/v1/candidates")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(alice)))
+                .andExpect(status().isConflict());
+
+
         // 3. Multi-criteria filter: status=INTERVIEWING & minExp=4 & skills=Java
         mockMvc.perform(get("/api/v1/candidates")
                         .param("status", "INTERVIEWING")
