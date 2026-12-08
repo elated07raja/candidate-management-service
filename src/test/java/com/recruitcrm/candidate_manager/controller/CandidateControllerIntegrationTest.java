@@ -104,4 +104,27 @@ class CandidateControllerIntegrationTest {
                 .andExpect(jsonPath("$.errors.email").exists())
                 .andExpect(jsonPath("$.errors.firstName").exists());
     }
+
+    @Test
+    void invalidRouteMethodMediaTypeAndSort_ReturnProperHttpStatuses() throws Exception {
+        // 1. Unknown route -> 404 Not Found
+        mockMvc.perform(get("/api/v1/unknown-route"))
+                .andExpect(status().isNotFound());
+
+        // 2. Wrong HTTP method (DELETE on collection root) -> 405 Method Not Allowed
+        mockMvc.perform(delete("/api/v1/candidates"))
+                .andExpect(status().isMethodNotAllowed());
+
+        // 3. Unsupported Content-Type -> 415 Unsupported Media Type
+        mockMvc.perform(post("/api/v1/candidates")
+                        .contentType(MediaType.TEXT_PLAIN)
+                        .content("plain text body"))
+                .andExpect(status().isUnsupportedMediaType());
+
+        // 4. Invalid sort property -> 400 Bad Request
+        mockMvc.perform(get("/api/v1/candidates")
+                        .param("sort", "nonExistentField,asc"))
+                .andExpect(status().isBadRequest());
+    }
+
 }
